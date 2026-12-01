@@ -69,7 +69,7 @@
   "parking_source": "Supplied data/surveyed.json (vehicle entrances and pedestrian exits); gate eligibility from USC Transportation. No occupancy feed.",
   "campus_via_note": "campus_via: the points a car passes between the gate and the structure entrance. Ids are surveyed points; [lat, lon] pairs are road corners from OpenStreetMap geometry (West 34th Street at McClintock Avenue, checked 2026-11-24), on the team's route Royal -> 34th St -> McClintock -> Downey Way. Royal Street Entrance is not a way in to Lot 2 or Downey: getting from it to 34th St means driving through the Royal structure (team, 2026-11-24). It stays a way in to the Royal structure itself. From McClintock or Downey Way, drivers reach Royal by its 34th St car entrance (team, 2026-11-24). Watt Way runs straight from Exposition to Downey Way, crossing it at [34.0203897, -118.28774] (a shared OpenStreetMap node), 65 m from Lot 2's entrance. Watt Way to the Royal structure is not mapped yet: the page says so instead of drawing a straight line across campus.",
   "clearance_source": "clearance_in is the height limit in inches. Royal 6ft2in, McCarthy 6ft4in, Jefferson and Downey 6ft8in from the team's USC Transportation booth card (Downey checked against its posted sign, 2026-08-26); Figueroa 8ft2in and Shrine 8ft4in from USC Transportation's gate attendant reference, Fall 2026. Lot V is an open lot (team, 2026-11-25). Flower is not on file yet. The posted sign at the entrance wins.",
-  "text2park_codes_source": "Location codes from the Text2Park signs, listed by the team 2026-11-24. Each opens its own rate plan on https://usc.park.tez.io/location/<code>; a made-up code shows Location not found. GRND (Grand Ave) is valid but not in Doorstep yet. 37ST (37th Place street parking) added 2026-12-01. FLWR (Flower Street) added the same way, 2026-11-24.",
+  "text2park_codes_source": "Location codes from the Text2Park signs, listed by the team 2026-11-24. Each opens its own rate plan on https://usc.park.tez.io/location/<code>; a made-up code shows Location not found. GRND (Grand Avenue structure) added 2026-12-01. 37ST (37th Place street parking) added 2026-12-01. FLWR (Flower Street) added the same way, 2026-11-24.",
   "parking": [
     {
       "id": "downey",
@@ -488,6 +488,27 @@
           "pay": "text2park",
           "note": "2 hours max",
           "_source": "Text2Park page usc.park.tez.io/location/37ST: 1 or 2 hours at $5/hour, address 920 W 37th Pl (team, 2026-12-01)"
+        }
+      ]
+    },
+    {
+      "id": "grand",
+      "name": "Grand Avenue Parking Structure",
+      "text2park": "GRND",
+      "gate": "grand",
+      "entrance": "GRAND.veh.entrance",
+      "exit": "GRAND.veh.entrance",
+      "access": [{"gate": "grand", "entrance": "GRAND.veh.entrance"}],
+      "game_access": "unconfirmed",
+      "address": "3401 Grand Ave",
+      "note": "Car entrance and exit-only driveway from Google Maps / Street View (team, 2026-12-01); Street View (May 2024) shows a 'USC ID required' sign at the entrance. Doors for people on foot not pinned yet: the walk starts at the car entrance. Address from its Text2Park page (GRND).",
+      "published_rates": [
+        {
+          "option": "hourly",
+          "price": 2,
+          "max": 14,
+          "pay": "text2park",
+          "_source": "Text2Park page usc.park.tez.io/location/GRND, screenshot by the team 2026-12-01: 1 to 5 hours at $2/hour, All Day $14"
         }
       ]
     }
