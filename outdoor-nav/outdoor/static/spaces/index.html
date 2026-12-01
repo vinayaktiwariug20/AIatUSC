@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parking overview · Doorstep</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<style>
+:root{--bg:#f5f1ea;--ink:#202329;--dim:#59616e;--line:#e5ddd0;--cardinal:#7a1424;--cardinal-2:#5a0e1a;--card:#fffdf9;
+ --open:#1f7a4d;--filling:#b7791f;--full:#b42318;--closed:#6b7280;--track:#ece6dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--cardinal),var(--cardinal-2));color:#fff;padding:18px 16px}
+header .in,main{max-width:1100px;margin:0 auto}
+header small{color:#f3d9a4;letter-spacing:.08em}
+h1{margin:2px 0 0;font-size:24px}
+main{padding:12px 16px 40px}
+a{color:var(--cardinal)}
+.dim{color:var(--dim);font-size:14px}
+#total{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+#total .big{font-size:28px;font-weight:700}
+#map{height:min(62vh,560px);border-radius:12px;border:1px solid var(--line)}
+/* The label on each structure: name, spaces left of total, a fill bar. */
+.pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--card);border:2px solid var(--closed);border-radius:8px;padding:2px 7px;box-shadow:0 1px 4px rgba(0,0,0,.2);color:var(--ink);font:12.5px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.pill .n{font-weight:700}
+.pill .bar{height:4px;margin-top:2px}
+/* Lot 2's entrance is next to Downey's: its label sits below so both stay readable. */
+.pill.id-lot2{transform:translate(-30%,40%)}
+@media(min-width:700px){.pill{font-size:14px;padding:4px 9px}.pill .bar{height:6px}}
+.bar{height:7px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%}
+.s-open{border-color:var(--open)!important}.s-filling{border-color:var(--filling)!important}.s-full{border-color:var(--full)!important}
+.c-open{color:var(--open)}.c-filling{color:var(--filling)}.c-full{color:var(--full)}.c-closed,.c-unknown{color:var(--closed)}
+.f-open{background:var(--open)}.f-filling{background:var(--filling)}.f-full{background:var(--full)}.f-closed,.f-unknown{background:var(--closed)}
+table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--dim);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+@media(max-width:600px){.hide-sm{display:none}table{font-size:14px}th,td{padding:7px 6px}}
+</style>
+</head>
+<body>
+<header><div class="in"><small>DOORSTEP · USC PARKING</small><h1>Parking overview</h1></div></header>
+<main>
+<div id="total" role="status"><span class="dim">Loading…</span></div>
+<div id="map" aria-label="Map of parking structures"></div>
+<table><thead><tr><th>Structure</th><th>Status</th><th class="num">Spaces left</th><th class="num hide-sm">Total</th><th class="num">Full</th><th class="hide-sm">Last update</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="dim">Numbers are what USC Transportation staff last entered in Doorstep (a count, or Full / Filling), not live sensors. A count older than 2 hours is marked "may be out of date". "—" means no count today or no total on file. Refreshes every minute. <a href="/">Back to the map</a> · <a href="/staff-guide/">How staff post counts</a></p>
+</main>
+<script>
+// One card per structure, from the same /api/mobility the driver map uses (no permit: what a visitor sees).
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WORD={open:'Open',filling:'Filling',full:'Full',closed:'Closed',unknown:'No update'};
+const short=n=>String(n).replace(/ Parking Structure$/,'').replace(/ Structure$/,'').replace(/ \(.*\)$/,'');
+const tiny=n=>short(n).replace(/ (Way|Street|Boulevard)$/,'').replace(/^USC /,'');
+const fmt=n=>n==null?'—':Number(n).toLocaleString();
+const clock=t=>{if(!t)return '';const [h,m]=t.slice(11,16).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');};
+const map=L.map('map',{scrollWheelZoom:false}).setView([34.0215,-118.2850],16);
+const OSM_ATTR='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+(()=>{const raster=()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSM_ATTR}).addTo(map);
+ if(!L.maplibreGL||!window.maplibregl||!(maplibregl.supported?maplibregl.supported():true))return raster();
+ try{L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron',attribution:'<a href="https://openfreemap.org">OpenFreeMap</a> '+OSM_ATTR}).addTo(map);}catch{raster();}})();
+const layer=L.layerGroup().addTo(map);let fitted=false;
+function view(p){const s=p.space,total=Number.isInteger(p.spaces_total)?p.spaces_total:null;
+ const status=s?.status||'unknown',left=s?.spaces??(status==='full'?0:null);
+ const pct=total&&left!=null?Math.round(100*(total-left)/total):status==='full'?100:null;
+ const who=status==='closed'&&s?.applies==='daily'?'Closed to daily parkers':WORD[status]||status;
+ return {status,left,total,pct,who,updated:s?.updated,stale:!!s?.stale};}
+async function load(){let d;try{const r=await fetch('/api/mobility',{cache:'no-store'});d=await r.json();if(!r.ok)throw new Error();}
+ catch{$('total').innerHTML='<span class="dim">Could not load the parking data. Retrying in a minute.</span>';return;}
+ const lots=(d.parking||[]).filter(p=>p.entrance?.lat!=null).map(p=>({p,v:view(p)}));
+ layer.clearLayers();const pts=[];
+ for(const {p,v} of lots){const ll=[p.entrance.lat,p.entrance.lon];pts.push(ll);
+  const n=v.status==='full'?'Full':v.left!=null?fmt(v.left)+' left':v.status==='unknown'?'—':v.status==='closed'?'Closed':WORD[v.status];
+  const html='<div class="pill s-'+v.status+' id-'+esc(p.id)+'" title="'+esc(p.name+': '+v.who)+'">'+esc(tiny(p.name))+' <span class="n c-'+v.status+'">'+esc(n)+'</span>'+(v.pct!=null?'<div class="bar"><i class="f-'+v.status+'" style="width:'+v.pct+'%"></i></div>':'')+'</div>';
+  L.marker(ll,{icon:L.divIcon({html,className:'',iconSize:[0,0]}),keyboard:false}).addTo(layer);}
+ if(!fitted&&pts.length){map.fitBounds(pts,{padding:[28,40]});fitted=true;}
+ $('rows').innerHTML=lots.map(({p,v})=>'<tr><td>'+esc(short(p.name))+'</td><td class="c-'+v.status+'">'+esc(v.who)+(v.stale?' <span class="dim">(may be out of date)</span>':'')+'</td><td class="num">'+fmt(v.left)+'</td><td class="num hide-sm">'+fmt(v.total)+'</td><td class="num">'+(v.pct!=null?v.pct+'%':'—')+'</td><td class="hide-sm dim">'+(v.updated?clock(v.updated):'—')+'</td></tr>').join('');
+ // "All structures": only where both a count and a total are known, and it says how many that is.
+ const known=lots.filter(({v})=>v.left!=null&&v.total);const left=known.reduce((a,{v})=>a+v.left,0),total=known.reduce((a,{v})=>a+v.total,0);
+ $('total').innerHTML=known.length?'<span class="big">'+fmt(left)+'</span><span>spaces left of '+fmt(total)+' ('+Math.round(100*(total-left)/total)+'% full)</span><span class="dim">across the '+known.length+' of '+lots.length+' structures with a count and a total on file · as of '+clock(d.at)+'</span>'
+  :'<span><b>No counts with totals yet.</b></span><span class="dim">Each structure shows what staff last posted. Totals per structure aren\'t on file yet.</span>';}
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
