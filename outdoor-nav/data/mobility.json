@@ -501,7 +501,16 @@
       "access": [{"gate": "grand", "entrance": "GRAND.veh.entrance"}],
       "game_access": "unconfirmed",
       "address": "3401 Grand Ave",
-      "note": "Car entrance and exit-only driveway from Google Maps / Street View (team, 2026-12-01); Street View (May 2024) shows a 'USC ID required' sign at the entrance. Doors for people on foot not pinned yet: the walk starts at the car entrance. Address from its Text2Park page (GRND). Visitor price not on file yet."
+      "note": "Car entrance and exit-only driveway from Google Maps / Street View (team, 2026-12-01); Street View (May 2024) shows a 'USC ID required' sign at the entrance. Doors for people on foot not pinned yet: the walk starts at the car entrance. Address from its Text2Park page (GRND).",
+      "published_rates": [
+        {
+          "option": "hourly",
+          "price": 2,
+          "max": 14,
+          "pay": "text2park",
+          "_source": "Text2Park page usc.park.tez.io/location/GRND, screenshot by the team 2026-12-01: 1 to 5 hours at $2/hour, All Day $14"
+        }
+      ]
     }
   ],
   "rates_source": {
