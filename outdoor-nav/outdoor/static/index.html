@@ -223,7 +223,7 @@ function ratesHtml(p){if(!p?.rates?.length&&!p?.rates_later?.length)return '';
   +(same?'<div>Pay by '+esc(RATE_PAY[pay])+'</div>':'')
   +(p.rates_apply===false?'<div class="success">Your permit covers you here.</div>':'')+'<div class="dim">Visitor price, '+(p.rates.some(r=>r.source==='staff')?'staff update '+esc(p.rates.find(r=>r.source==='staff').updated.slice(5,10).replace('-','/')):'from <a href="'+esc(p.rates_source?.url||'')+'" target="_blank" rel="noopener">USC Transportation</a>, space-available')+'</div>';}
 // Height limit: tall vans and roof boxes do not fit every structure. Unknown is said, never assumed.
-function clearanceHtml(p){const c=p?.clearance_in;if(p?.open_lot)return '<div class="dim">Open lot: no height limit.</div>';
+function clearanceHtml(p){const c=p?.clearance_in;if(p?.open_lot)return '<div class="dim">'+(p.street?'Street parking':'Open lot')+': no height limit.</div>';
  return Number.isFinite(c)?'<div><b>Clearance '+Math.floor(c/12)+'′'+(c%12?' '+c%12+'″':'')+'</b> <span class="dim">· check the sign at the entrance</span></div>':'<div class="dim">Clearance not on file: check the sign at the entrance.</div>';}
 // Lot 2's 2-hour limit, what was skipped for the stay, and Text2Park's pay page.
 function stayHtml(s){const p=s.parking||{},sk=s.skipped_for_stay||[],alt=s.longer_stay_option;let h='';

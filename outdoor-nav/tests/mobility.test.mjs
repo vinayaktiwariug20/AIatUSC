@@ -449,7 +449,7 @@ test('a stay longer than a structure\'s time limit skips it, says so, and a chos
  const long=await drivingRoute(context,{...tour,stay_hours:4},when,shut,[],env(),provider().fn);
  assert.equal(long.ok,true);assert.notEqual(long.summary.parking.id,'lot2');
  assert.equal(long.summary.longer_stay_option,null);
- assert.deepEqual(long.summary.skipped_for_stay.map(t=>t.id),['lot2']);
+ assert.deepEqual(long.summary.skipped_for_stay.map(t=>t.id),['lot2','37st']);   // both 2 hours max
  const short=await drivingRoute(context,{...tour,stay_hours:2},when,shut,[],env(),provider().fn);
  assert.equal(short.summary.parking.id,unsure.summary.parking.id);
  const chosen=await drivingRoute(context,{...tour,parking:'lot2',stay_hours:4},when,shut,[],env(),provider().fn);
