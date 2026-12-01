@@ -205,9 +205,9 @@ routeLayer=L.featureGroup([L.geoJSON(r,{filter:f=>f.geometry.type!=='Point'&&!['
 const SPACE_WORD={open:'Open',filling:'Filling',full:'Full',closed:'Closed'};
 // Same wording as mobility.mjs rateText.
 const dollars=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2)),RATE_PAY={text2park:'Text2Park (+$0.50 fee)',pay_station:'pay station',phone_or_station:'Text2Park (+$0.50 fee) or pay station',booth:'booth',online:'online',other:'see signs'};
-function rateText(r){const what=r.option==='free'?'Free':r.option==='hourly'?dollars(r.price)+'/hour'+(r.max!=null?' (max '+dollars(r.max)+'/day)':''):r.option==='daily'?'All day '+dollars(r.price):'Event rate '+dollars(r.price)
+function rateText(r,samePay){const what=r.option==='free'?'Free':r.option==='hourly'?dollars(r.price)+'/hour'+(r.max!=null?' (max '+dollars(r.max)+'/day)':''):r.option==='daily'?'All day '+dollars(r.price):'Event rate '+dollars(r.price)
  +(r.validated?'; not here for the event: '+dollars(r.validated.price)+' all day with a validation code'+(r.validated.how?' ('+r.validated.how+')':''):'');
- return (r.label?r.label+': ':'')+what+(r.pay?' · pay by '+RATE_PAY[r.pay]:'')+(r.note?' · '+r.note:'');}
+ return (r.label?r.label+': ':'')+what+(r.note?', '+r.note:'')+(r.pay&&!samePay?' · pay by '+RATE_PAY[r.pay]:'');}
 // "16:00" -> "4 pm"; how to pay, short, for map labels: " (pay station; phone too from 4 pm)".
 function clock12(t){const [h,m]=t.split(':').map(Number);return h===24||h===0?'midnight':h===12&&!m?'noon':(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm');}
 const PAY_SHORT={pay_station:'pay station',phone_or_station:'phone or pay station',text2park:'phone',booth:'booth',online:'online'};
@@ -216,8 +216,11 @@ function payWhen(r){if(!r.pay_from)return '';const later=r.pay==='pay_station'&&
 // Map labels: just the prices ("$4/hr · $20/day"); the full wording is on the route card.
 function rateShort(r){return r.option==='free'?'Free':r.option==='hourly'?dollars(r.price)+'/hr':r.option==='daily'?dollars(r.price)+'/day':dollars(r.price)+' event'+(r.validated?' ('+dollars(r.validated.price)+' validated)':'');}
 // The price is what drivers ask about most, so it sits right under the structure name.
+// When every price is paid the same way (McCarthy: $4 for up to an hour, or $20 all day), say how to pay once.
 function ratesHtml(p){if(!p?.rates?.length&&!p?.rates_later?.length)return '';
- return '<div class="price">'+esc([...(p.rates||[]).map(rateText),...(p.rates_later||[]).map(r=>rateText(r)+' (from '+clock12(r.from)+' today)')].join(' · '))+'</div>'
+ const all=[...(p.rates||[]),...(p.rates_later||[])],pay=all[0].pay,same=!!pay&&all.every(r=>r.pay===pay);
+ return '<div class="price">'+esc([...(p.rates||[]).map(r=>rateText(r,same)),...(p.rates_later||[]).map(r=>rateText(r,same)+' (from '+clock12(r.from)+' today)')].join(' · or ').replaceAll('or All day','or all day'))+'</div>'
+  +(same?'<div>Pay by '+esc(RATE_PAY[pay])+'</div>':'')
   +(p.rates_apply===false?'<div class="success">Your permit covers you here.</div>':'')+'<div class="dim">Visitor price, '+(p.rates.some(r=>r.source==='staff')?'staff update '+esc(p.rates.find(r=>r.source==='staff').updated.slice(5,10).replace('-','/')):'from <a href="'+esc(p.rates_source?.url||'')+'" target="_blank" rel="noopener">USC Transportation</a>, space-available')+'</div>';}
 // Height limit: tall vans and roof boxes do not fit every structure. Unknown is said, never assumed.
 function clearanceHtml(p){const c=p?.clearance_in;if(p?.open_lot)return '<div class="dim">Open lot: no height limit.</div>';
