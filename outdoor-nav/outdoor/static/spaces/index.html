@@ -22,8 +22,15 @@ h1{margin:2px 0 0;font-size:24px}
 main{padding:12px 16px 40px}
 a{color:var(--cardinal)}
 .dim{color:var(--dim);font-size:14px}
-#total{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
-#total .big{font-size:28px;font-weight:700}
+#total{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+#total h2{margin:0 0 6px;font-size:15px;color:var(--dim);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+/* All structures, like a lot-occupancy board: spaces left, occupied, total, % full and its bar. */
+#total .nums{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:baseline}
+#total .nums div{display:flex;flex-direction:column}
+#total .nums b{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+#total .nums span{font-size:13px;color:var(--dim)}
+#total .bar{height:10px;margin:10px 0 6px}
+#total .tally{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:15px}
 #map{height:min(62vh,560px);border-radius:12px;border:1px solid var(--line)}
 /* The label on each structure: name, spaces left of total, a fill bar. */
 .pill{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--card);border:2px solid var(--closed);border-radius:8px;padding:2px 7px;box-shadow:0 1px 4px rgba(0,0,0,.2);color:var(--ink);font:12.5px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -87,8 +94,13 @@ async function load(){let d;try{const r=await fetch('/api/mobility',{cache:'no-s
  $('rows').innerHTML=lots.map(({p,v})=>'<tr><td>'+esc(short(p.name))+'</td><td class="c-'+v.status+'">'+esc(v.who)+(v.stale?' <span class="dim">(may be out of date)</span>':'')+'</td><td class="num">'+fmt(v.left)+'</td><td class="num hide-sm">'+fmt(v.total)+'</td><td class="num">'+(v.pct!=null?v.pct+'%':'—')+'</td><td class="hide-sm dim">'+(v.updated?clock(v.updated):'—')+'</td></tr>').join('');
  // "All structures": only where both a count and a total are known, and it says how many that is.
  const known=lots.filter(({v})=>v.left!=null&&v.total);const left=known.reduce((a,{v})=>a+v.left,0),total=known.reduce((a,{v})=>a+v.total,0);
- $('total').innerHTML=known.length?'<span class="big">'+fmt(left)+'</span><span>spaces left of '+fmt(total)+' ('+Math.round(100*(total-left)/total)+'% full)</span><span class="dim">across the '+known.length+' of '+lots.length+' structures with a count and a total on file · as of '+clock(d.at)+'</span>'
-  :'<span><b>No counts with totals yet.</b></span><span class="dim">Each structure shows what staff last posted. Totals per structure aren\'t on file yet.</span>';}
+ const pct=total?Math.round(100*(total-left)/total):0,cls=left===0?'full':pct>=90?'filling':'open';
+ $('total').innerHTML=known.length?'<div class="nums"><div><b class="c-'+cls+'">'+fmt(left)+'</b><span>spaces left</span></div><div><b>'+fmt(total-left)+'</b><span>occupied</span></div><div><b>'+fmt(total)+'</b><span>total</span></div><div><b class="c-'+cls+'">'+pct+'%</b><span>full</span></div></div>'
+  +'<div class="bar"><i class="f-'+cls+'" style="width:'+pct+'%"></i></div><div class="dim">Across the '+known.length+' of '+lots.length+' structures with a count and a total on file · as of '+clock(d.at)+'</div>'
+  :'<div><b>No counts with totals yet.</b> <span class="dim">Totals per structure aren\'t on file yet, so spaces can\'t be added up.</span></div>';
+ // Whatever the numbers, how many structures are in each state right now.
+ const ORDER=['full','filling','open','closed','unknown'],n=s=>lots.filter(({v})=>v.status===s).length;
+ $('total').innerHTML='<h2>All structures</h2>'+$('total').innerHTML+'<div class="tally">'+ORDER.filter(n).map(s=>'<span class="c-'+s+'"><b>'+n(s)+'</b> '+esc(WORD[s].toLowerCase())+'</span>').join('')+'</div>';}
 load();setInterval(load,60000);
 </script>
 </body>
