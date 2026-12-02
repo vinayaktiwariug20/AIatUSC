@@ -473,13 +473,17 @@
       "text2park": "37ST",
       "open_lot": true,
       "street": true,
-      "gate": "37th-pl",
+      "gate": "mcclintock",
       "entrance": "37ST.veh.main",
       "exit": "37ST.veh.main",
-      "access": [{"gate": "37th-pl", "entrance": "37ST.veh.main"}],
+      "access": [
+        {"gate": "mcclintock", "entrance": "37ST.veh.main", "campus_via": ["ISECT.downey_mcclintock", "DOWNEY.veh.mcclintock", [34.0195127, -118.2901463]]},
+        {"gate": "downey-way", "entrance": "37ST.veh.main", "campus_via": ["ISECT.downey_mcclintock", "DOWNEY.veh.mcclintock", [34.0195127, -118.2901463]]},
+        {"gate": "watt", "entrance": "37ST.veh.main"}
+      ],
       "game_access": "unconfirmed",
       "address": "920 W 37th Pl (spaces along the street)",
-      "note": "Street parking along W 37th Pl, from (34.0195127, -118.2901463) to (34.0192073, -118.2895116) (team, 2026-12-01). No gate; the hours Text2Park sells time are not confirmed yet.",
+      "note": "Street parking along W 37th Pl, from (34.0195127, -118.2901463) to (34.0192073, -118.2895116) (team, 2026-12-01). Inside campus: cars reach it from every campus entrance except McCarthy Way and Jefferson Blvd, which don't connect to the rest of campus (team, 2026-12-01); Doorstep uses McClintock, Downey Way and Watt Way (Royal Street Entrance leads only into the Royal structure). Hours follow those entrances. From McClintock and Downey Way the campus leg follows McClintock Ave south past the Downey structure's car entrance to the west end of the stretch (it lines up with McClintock); not yet confirmed on site. Watt Way's leg is not mapped yet.",
       "max_stay_hours": 2,
       "published_rates": [
         {

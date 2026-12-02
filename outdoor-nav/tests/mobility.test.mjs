@@ -517,6 +517,14 @@ test('Royal Street Entrance is a way in to the Royal structure only: to reach 34
    if(a.gate==='royal')assert.equal(p.id,'royal',p.id+' lists Royal Street Entrance as a way in');
 });
 
+test('37th Place is inside campus: in at McClintock, Downey Way or Watt Way, never McCarthy Way or Jefferson Blvd',()=>{
+ const at=parseTime('2026-11-24T12:00'),gates=gateState(context,at,[],{}),p=parkingState(context,at,[],{}).find(x=>x.id==='37st');
+ assert.deepEqual(p.access.map(a=>a.gate).sort(),['downey-way','mcclintock','watt']);
+ // McClintock: down McClintock Ave past the Downey structure to the west end of the stretch, a mapped leg.
+ const o=p.access.find(a=>a.gate==='mcclintock'),w=wayIn(context,gates.find(g=>g.id==='mcclintock'),{...p,entrance:o.entrance,campus_via:o.campus_via});
+ assert.equal(w.campusMapped,true);assert.ok(w.campusM>500&&w.campusM<900,String(w.campusM));   // about 730 m from Jefferson
+});
+
 test('fewest turns: a slightly faster way in with more turns loses to a simple one',async()=>{
  // North of campus to Sample Hall: Lot 2 via McClintock (in off Jefferson, one turn to the lot) or via Downey Way
  // (round to Vermont first). Same drive time; Downey Way has the shorter campus leg but four turns on public roads.
