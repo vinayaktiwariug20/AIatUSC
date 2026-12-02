@@ -58,6 +58,15 @@
       ]
     },
     {
+      "id": "orchard",
+      "lat": 34.0251341,
+      "lon": -118.2885155,
+      "location_source": "team_pin",
+      "drive_to": [34.025333, -118.2884253],
+      "area": [34.0249, -118.28866],
+      "location_note": "The entry arm on the Orchard Ave driveway, pinned by the team (2026-12-01). The drive on public roads ends where the driveway leaves Jefferson Blvd (drive_to); it then bends 90 degrees at (34.0248187, -118.2887482) into the structure. The arm is for entering (USC ID); anyone, visitors included, can drive out this way at any time (team, 2026-12-01). When it is closed to a driver, the area kept clear sits on the driveway south of the arm (area), about 48 m from Jefferson Blvd, so it never closes Jefferson."
+    },
+    {
       "id": "dcc-psd",
       "lat": 34.0212404,
       "lon": -118.2806405,
@@ -151,10 +160,14 @@
       "clearance_in": 80,
       "gate": "jefferson-blvd",
       "entrance": "JEFFERSON.veh.main",
+      "access": [
+        {"gate": "jefferson-blvd", "entrance": "JEFFERSON.veh.main"},
+        {"gate": "orchard", "entrance": "JEFFERSON.veh.orchard", "campus_via": [[34.0248187, -118.2887482]]}
+      ],
       "exit": "JEFFERSON.ped.small",
       "game_access": "unconfirmed",
       "address": "Jefferson Blvd",
-      "note": "Game-day visitor access requires staff confirmation; excluded on home-game dates.",
+      "note": "Game-day visitor access requires staff confirmation; excluded on home-game dates. Second way in on Orchard Ave for permit holders (USC ID), at all hours (team, 2026-12-01, to confirm); anyone can drive out that way at any time, also after the main entrance closes.",
       "published_rates": [
         {
           "option": "hourly",
