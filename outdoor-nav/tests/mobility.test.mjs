@@ -377,8 +377,8 @@ test('the map words a rate in plain terms: when it starts, how to pay now, and w
  assert.doesNotMatch(html,/[Aa]ccess requirements/);
 });
 
-// The Staff screen's "Booth sign" buttons post these exact bodies (index.html sgSave).
-test('booth sign cards: Royal lists its cards, and each card saves as an ordinary staff update',async()=>{
+// The Staff screen's "Gate sign" buttons post these exact bodies (index.html sgSave).
+test('gate sign cards: Royal lists its cards, and each card saves as an ordinary staff update',async()=>{
  const royal=parkingState(context,parseTime('2026-11-24T12:00'),[],{}).find(p=>p.id==='royal');
  assert.deepEqual(royal.booth_signs.map(c=>c.sign+(c.price?c.price:'')),['event50','event40','event35','permits_only','full','available']);
  const e=env(),times={starts:'2026-11-24T12:00',ends:'2026-11-24T23:59'};
