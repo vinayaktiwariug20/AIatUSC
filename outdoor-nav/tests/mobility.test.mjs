@@ -523,6 +523,9 @@ test('37th Place is inside campus: in at McClintock, Downey Way or Watt Way, nev
  // McClintock: down McClintock Ave past the Downey structure to the west end of the stretch, a mapped leg.
  const o=p.access.find(a=>a.gate==='mcclintock'),w=wayIn(context,gates.find(g=>g.id==='mcclintock'),{...p,entrance:o.entrance,campus_via:o.campus_via});
  assert.equal(w.campusMapped,true);assert.ok(w.campusM>500&&w.campusM<900,String(w.campusM));   // about 730 m from Jefferson
+ // Watt Way: past the booth and a short turn west onto 37th Pl, drawn, not 'follow the signs'.
+ const v=p.access.find(a=>a.gate==='watt'),ww=wayIn(context,gates.find(g=>g.id==='watt'),{...p,entrance:v.entrance,campus_via:v.campus_via});
+ assert.equal(ww.campusMapped,true);assert.ok(ww.campusM>100&&ww.campusM<300,String(ww.campusM));
 });
 
 test('fewest turns: a slightly faster way in with more turns loses to a simple one',async()=>{
