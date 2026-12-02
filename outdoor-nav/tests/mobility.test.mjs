@@ -188,7 +188,8 @@ const jeff=areas.find(a=>a.id==='gate:jefferson-blvd');assert.ok(jeff,ids);
  const r=haversine([watt[1],watt[0]],[34.0184081,-118.2889172]);assert.ok(r<=GATE_AVOID_RADIUS_M+1,r);
 });
 test('driving along Vermont past the closed Downey Way gate is not a rejection',async()=>{
- const past=coords=>[coords[0],[-118.29145,34.02149],...coords.slice(1)];  // Vermont at 36th Pl, about 50 m from the gate pin
+ // West along Jefferson Blvd, down Vermont past 36th Pl (about 50 m from the gate pin): the way a real route goes, not across campus.
+ const past=coords=>[coords[0],[-118.2872,34.0256],[-118.2915,34.0256],[-118.29145,34.02149],...coords.slice(1)];
  const out=await drivingRoute(context,body,parseTime('2026-11-14T20:00:00'),[],[],env(),provider(past).fn);
  assert.equal(out.ok,true,JSON.stringify(out.checks));
 });
@@ -269,7 +270,14 @@ test('Royal, Downey and Lot 2 can be reached through any of the connected campus
  const royal=parkingState(context,night,[],{}).find(p=>p.id==='royal');
  assert.equal(royal.eligible,true);assert.equal(royal.gate,'mcclintock');
  assert.deepEqual(royal.access.map(a=>a.gate).sort(),['downey-way','mcclintock','royal','watt']);
- for(const id of ['jefferson','mccarthy'])assert.equal(parkingState(context,night,[],{}).find(p=>p.id===id).access.length,1,id);
+ assert.equal(parkingState(context,night,[],{}).find(p=>p.id==='mccarthy').access.length,1);
+ // Jefferson: its own entrance, and Orchard Ave for USC ID holders; neither connects to the rest of campus.
+ assert.deepEqual(parkingState(context,night,[],{}).find(p=>p.id==='jefferson').access.map(a=>a.gate).sort(),['jefferson-blvd','orchard']);
+});
+test('Jefferson after its main entrance closes: in on Orchard Ave with a USC ID, not without',()=>{
+ const night=parseTime('2026-11-16T22:00:00');   // Monday 10 pm: Jefferson Blvd. Entrance closed at 8 pm
+ const without=parkingState(context,night,[],{}).find(p=>p.id==='jefferson'),withId=parkingState(context,night,[],{usc_id:true}).find(p=>p.id==='jefferson');
+ assert.equal(without.eligible,false);assert.equal(withId.eligible,true);assert.equal(withId.gate,'orchard');
 });
 test('a driving route uses the permit, and an unknown permit is rejected',async()=>{
  const sat=parseTime('2026-11-14T20:00:00'),request={...body,parking:'jefferson'};
