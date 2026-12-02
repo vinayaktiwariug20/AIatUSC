@@ -59,7 +59,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WORD={open:'Open',filling:'Filling',full:'Full',closed:'Closed',unknown:'No update'};
 const short=n=>String(n).replace(/ Parking Structure$/,'').replace(/ Structure$/,'').replace(/ \(.*\)$/,'');
-const tiny=n=>short(n).replace(/ (Way|Street|Boulevard)$/,'').replace(/^USC /,'');
+// Map labels, short. A few names need their own (the team, 2026-12-01).
+const TINY={'37st':'37th St.'};
+const tiny=p=>TINY[p.id]||short(p.name).replace(/ (Way|Street|Boulevard|Avenue)$/,'').replace(/^USC /,'');
 const fmt=n=>n==null?'—':Number(n).toLocaleString();
 const clock=t=>{if(!t)return '';const [h,m]=t.slice(11,16).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm');};
 const map=L.map('map',{scrollWheelZoom:false}).setView([34.0215,-118.2850],16);
@@ -79,7 +81,7 @@ async function load(){let d;try{const r=await fetch('/api/mobility',{cache:'no-s
  layer.clearLayers();const pts=[];
  for(const {p,v} of lots){const ll=[p.entrance.lat,p.entrance.lon];pts.push(ll);
   const n=v.status==='full'?'Full':v.left!=null?fmt(v.left)+' left':v.status==='unknown'?'—':v.status==='closed'?'Closed':WORD[v.status];
-  const html='<div class="pill s-'+v.status+' id-'+esc(p.id)+'" title="'+esc(p.name+': '+v.who)+'">'+esc(tiny(p.name))+' <span class="n c-'+v.status+'">'+esc(n)+'</span>'+(v.pct!=null?'<div class="bar"><i class="f-'+v.status+'" style="width:'+v.pct+'%"></i></div>':'')+'</div>';
+  const html='<div class="pill s-'+v.status+' id-'+esc(p.id)+'" title="'+esc(p.name+': '+v.who)+'">'+esc(tiny(p))+' <span class="n c-'+v.status+'">'+esc(n)+'</span>'+(v.pct!=null?'<div class="bar"><i class="f-'+v.status+'" style="width:'+v.pct+'%"></i></div>':'')+'</div>';
   L.marker(ll,{icon:L.divIcon({html,className:'',iconSize:[0,0]}),keyboard:false}).addTo(layer);}
  if(!fitted&&pts.length){map.fitBounds(pts,{padding:[28,40]});fitted=true;}
  $('rows').innerHTML=lots.map(({p,v})=>'<tr><td>'+esc(short(p.name))+'</td><td class="c-'+v.status+'">'+esc(v.who)+(v.stale?' <span class="dim">(may be out of date)</span>':'')+'</td><td class="num">'+fmt(v.left)+'</td><td class="num hide-sm">'+fmt(v.total)+'</td><td class="num">'+(v.pct!=null?v.pct+'%':'—')+'</td><td class="hide-sm dim">'+(v.updated?clock(v.updated):'—')+'</td></tr>').join('');
