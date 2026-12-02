@@ -150,6 +150,8 @@ route ends at the side of the building nearest a path, with
 `entrance_source: "outline"`, and the UI says the door isn't mapped. The
 venue should always come from the override file.
 
+What the data assumes but nobody has confirmed yet (questions for USC Transportation, pins to check on site) is listed in [TO_CONFIRM.md](TO_CONFIRM.md).
+
 ## Not built
 
 - Photo uploads of buildings (stretch goal; these could become extra keyframes for the indoor VLM index)
