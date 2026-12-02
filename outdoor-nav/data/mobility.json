@@ -67,7 +67,7 @@
     }
   ],
   "parking_source": "Supplied data/surveyed.json (vehicle entrances and pedestrian exits); gate eligibility from USC Transportation. No occupancy feed.",
-  "campus_via_note": "campus_via: the points a car passes between the gate and the structure entrance. Ids are surveyed points; [lat, lon] pairs are road corners from OpenStreetMap geometry (West 34th Street at McClintock Avenue, checked 2026-11-24), on the team's route Royal -> 34th St -> McClintock -> Downey Way. Royal Street Entrance is not a way in to Lot 2 or Downey: getting from it to 34th St means driving through the Royal structure (team, 2026-11-24). It stays a way in to the Royal structure itself. From McClintock or Downey Way, drivers reach Royal by its 34th St car entrance (team, 2026-11-24). Watt Way runs straight from Exposition to Downey Way, crossing it at [34.0203897, -118.28774] (a shared OpenStreetMap node), 65 m from Lot 2's entrance. Watt Way to the Royal structure is not mapped yet: the page says so instead of drawing a straight line across campus.",
+  "campus_via_note": "campus_via: the points a car passes between the gate and the structure entrance. Ids are surveyed points; [lat, lon] pairs are road corners from OpenStreetMap geometry (West 34th Street at McClintock Avenue, checked 2026-11-24), on the team's route Royal -> 34th St -> McClintock -> Downey Way. Royal Street Entrance is not a way in to Lot 2 or Downey: cars can get from it onto 34th St only by driving through the Royal structure and out its 34th St side (team, 2026-11-24 and 2026-12-01), so Doorstep doesn't route that way. It stays a way in to the Royal structure itself. From McClintock or Downey Way, drivers reach Royal by its 34th St car entrance (team, 2026-11-24). Watt Way runs straight from Exposition to Downey Way, crossing it at [34.0203897, -118.28774] (a shared OpenStreetMap node), 65 m from Lot 2's entrance. Watt Way to the Royal structure is not mapped yet: the page says so instead of drawing a straight line across campus. Corners the team pinned 2026-12-01 match the OpenStreetMap ones used here to within 2 m: Watt Way / Downey Way (34.0203914, -118.2877491) and 34th St / McClintock (34.0242782, -118.2875834).",
   "clearance_source": "clearance_in is the height limit in inches. Royal 6ft2in, McCarthy 6ft4in, Jefferson and Downey 6ft8in from the team's USC Transportation booth card (Downey checked against its posted sign, 2026-08-26); Figueroa 8ft2in and Shrine 8ft4in from USC Transportation's gate attendant reference, Fall 2026. Lot V is an open lot (team, 2026-11-25). Flower is not on file yet. The posted sign at the entrance wins.",
   "text2park_codes_source": "Location codes from the Text2Park signs, listed by the team 2026-11-24. Each opens its own rate plan on https://usc.park.tez.io/location/<code>; a made-up code shows Location not found. GRND (Grand Avenue structure) added 2026-12-01. 37ST (37th Place street parking) added 2026-12-01. FLWR (Flower Street) added the same way, 2026-11-24.",
   "parking": [
@@ -473,13 +473,17 @@
       "text2park": "37ST",
       "open_lot": true,
       "street": true,
-      "gate": "37th-pl",
+      "gate": "mcclintock",
       "entrance": "37ST.veh.main",
       "exit": "37ST.veh.main",
-      "access": [{"gate": "37th-pl", "entrance": "37ST.veh.main"}],
+      "access": [
+        {"gate": "mcclintock", "entrance": "37ST.veh.main", "campus_via": ["ISECT.downey_mcclintock", "DOWNEY.veh.mcclintock", [34.0197, -118.2905349], [34.0195127, -118.2901463]]},
+        {"gate": "downey-way", "entrance": "37ST.veh.main", "campus_via": ["ISECT.downey_mcclintock", "DOWNEY.veh.mcclintock", [34.0197, -118.2905349], [34.0195127, -118.2901463]]},
+        {"gate": "watt", "entrance": "37ST.veh.main", "campus_via": ["WATT.booth", [34.0188683, -118.2886909], [34.0192073, -118.2895116]]}
+      ],
       "game_access": "unconfirmed",
       "address": "920 W 37th Pl (spaces along the street)",
-      "note": "Street parking along W 37th Pl, from (34.0195127, -118.2901463) to (34.0192073, -118.2895116) (team, 2026-12-01). No gate; the hours Text2Park sells time are not confirmed yet.",
+      "note": "Street parking along W 37th Pl, from (34.0195127, -118.2901463) to (34.0192073, -118.2895116) (team, 2026-12-01). Inside campus: cars reach it from every campus entrance except McCarthy Way and Jefferson Blvd, which don't connect to the rest of campus (team, 2026-12-01); Doorstep uses McClintock, Downey Way and Watt Way. Royal Street Entrance leads into the Royal structure; cars can drive through it and out onto 34th St, but Doorstep doesn't send anyone that way. Hours follow those entrances. Campus legs (team, 2026-12-01): from McClintock and Downey Way, south on McClintock Ave past the Downey structure's car entrance to the 37th Pl corner (34.0197000, -118.2905349), then east; from Watt Way, past the booth and a short turn west at the 37th Pl corner (34.0188683, -118.2886909).",
       "max_stay_hours": 2,
       "published_rates": [
         {
